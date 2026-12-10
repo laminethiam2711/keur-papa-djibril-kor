@@ -15,9 +15,9 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
   imports: [FormsModule, RouterLink],
   template: `
     <div class="np-page">
-      <a routerLink="/admin/classes" class="np-fil">‹ Classes</a>
+      <a routerLink="/admin/classes" class="np-fil no-print">‹ Classes</a>
       @if (classe(); as c) {
-        <div class="np-titre">
+        <div class="np-titre no-print">
           <div>
             <h1>Saisie des notes</h1>
             <p>{{ c.nom }} · {{ c.annee }} · moyenne sur {{ baremeMoy() }}</p>
@@ -29,7 +29,7 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
         </div>
 
         <!-- Choix du relevé, de la période et de l'évaluation -->
-        <div class="np-carte barre-choix">
+        <div class="np-carte barre-choix no-print">
           <div class="choix">
             <span class="np-libelle">Relevé</span>
             <div class="np-segment">
@@ -59,9 +59,9 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
         </div>
 
         @if (evaluation() !== modele().evaluationComptee) {
-          <p class="info">Les notes de contrôle s'affichent sur le bulletin mais ne comptent pas dans la moyenne : seule la composition compte.</p>
+          <p class="info no-print">Les notes de contrôle s'affichent sur le bulletin mais ne comptent pas dans la moyenne : seule la composition compte.</p>
         }
-        @if (erreur()) { <p class="np-erreur">{{ erreur() }}</p> }
+        @if (erreur()) { <p class="np-erreur no-print">{{ erreur() }}</p> }
 
         <!-- ================= Vue : toute la classe ================= -->
         @if (vue() === 'classe') {
@@ -137,13 +137,13 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
         <!-- ================= Vue : un élève à la fois ================= -->
         @if (vue() === 'eleve' && eleveCourant(); as e) {
           @let r = resultats().get(e.id!);
-          <div class="np-carte">
+          <div class="np-carte bulletin-imprimable">
             <div class="np-bandeau">
               <div>
                 <h2>{{ e.prenom }} {{ e.nom }}</h2>
                 <p>{{ libelles[bulletin()] }} — {{ libellePeriode(bulletin(), periode()) }}{{ evaluation() === 'controle' ? ' · contrôle' : '' }}</p>
               </div>
-              <div class="nav-eleve">
+              <div class="nav-eleve no-print">
                 <button class="np-btn" (click)="ouvrirEleve(indexEleve() - 1)" [disabled]="indexEleve() === 0">‹ Précédent</button>
                 <span>{{ indexEleve() + 1 }} / {{ eleves().length }}</span>
                 <button class="np-btn" (click)="ouvrirEleve(indexEleve() + 1)" [disabled]="indexEleve() >= eleves().length - 1">Suivant ›</button>
@@ -185,9 +185,9 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
               <div><span class="np-libelle">Notes saisies</span><div class="np-valeur gros">{{ r?.nbNotes ?? 0 }} <small>/ {{ matieres().length }}</small></div></div>
             </div>
           </div>
-          <div class="bas">
-            <a class="np-btn plein grand-btn" target="_blank" rel="noopener" [href]="lienImpression(e.id!)">🖨 Imprimer ce bulletin</a>
-            <span>Ouvre le relevé de {{ e.prenom }} {{ e.nom }}, prêt à imprimer. Choisissez « Enregistrer en PDF » pour obtenir un fichier.</span>
+          <div class="bas no-print">
+            <button type="button" class="np-btn plein grand-btn" (click)="imprimer(e)">🖨 Imprimer ce bulletin</button>
+            <span>Imprime uniquement le bulletin de {{ e.prenom }} {{ e.nom }}, tel qu'affiché. Choisissez « Enregistrer en PDF » pour obtenir un fichier.</span>
           </div>
         }
         @if (vue() === 'eleve' && !eleves().length) {
@@ -277,12 +277,12 @@ export class SaisieComponent implements OnInit {
   indexEleve = signal(0);
   eleveCourant = computed(() => this.eleves()[this.indexEleve()] ?? null);
 
-  /** Page d'impression du bulletin d'un élève (même relevé papier que dans « Bulletins »). */
-  lienImpression(eleveId: number): string {
-    const base = document.querySelector('base')?.getAttribute('href') ?? '/';
-    const q = new URLSearchParams({ bulletin: this.bulletin(), eleve: String(eleveId) });
-    if (this.bulletin() === 'en') q.set('periode', String(Math.min(3, Math.max(1, this.periode()))));
-    return `${base}admin/impression/${this.id()}?${q}`;
+  /** Imprime seulement la fiche de l'élève affichée (menu et boutons masqués à l'impression). */
+  imprimer(e: { prenom: string; nom: string }) {
+    const ancien = document.title;
+    document.title = `Bulletin ${e.prenom} ${e.nom}`;
+    window.print();
+    document.title = ancien;
   }
 
   modele = computed(() => modelePour(this.classe() ?? { modele_fr: 'composition' }, this.bulletin()));
