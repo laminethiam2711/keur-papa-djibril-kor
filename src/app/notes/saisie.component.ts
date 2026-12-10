@@ -144,6 +144,7 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
                 <p>{{ libelles[bulletin()] }} — {{ libellePeriode(bulletin(), periode()) }}{{ evaluation() === 'controle' ? ' · contrôle' : '' }}</p>
               </div>
               <div class="nav-eleve">
+                <a class="np-btn plein" target="_blank" rel="noopener" [href]="lienImpression(e.id!)" title="Imprimer le bulletin de {{ e.prenom }} {{ e.nom }}">🖨 Imprimer</a>
                 <button class="np-btn" (click)="ouvrirEleve(indexEleve() - 1)" [disabled]="indexEleve() === 0">‹ Précédent</button>
                 <span>{{ indexEleve() + 1 }} / {{ eleves().length }}</span>
                 <button class="np-btn" (click)="ouvrirEleve(indexEleve() + 1)" [disabled]="indexEleve() >= eleves().length - 1">Suivant ›</button>
@@ -184,10 +185,6 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
                 <div>@if (appr(r?.moyenne)?.texte; as t) { <span [class]="'np-pill np-' + appr(r?.moyenne)!.niveau">{{ t }}</span> } @else { — }</div></div>
               <div><span class="np-libelle">Notes saisies</span><div class="np-valeur gros">{{ r?.nbNotes ?? 0 }} <small>/ {{ matieres().length }}</small></div></div>
             </div>
-          </div>
-          <div class="bas">
-            <a class="np-btn plein grand-btn" target="_blank" rel="noopener" [href]="lienImpression(e.id!)">🖨 Imprimer ce bulletin</a>
-            <span>Ouvre le relevé de {{ e.prenom }} {{ e.nom }}, prêt à imprimer. Choisissez « Enregistrer en PDF » pour obtenir un fichier.</span>
           </div>
         }
         @if (vue() === 'eleve' && !eleves().length) {
@@ -238,9 +235,6 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
     .c-moy { right: 76px; }
     .c-total { right: 152px; border-left: 1px solid #e3e6ec; box-shadow: -6px 0 8px -6px rgba(19,37,74,.18); }
     .vide { text-align: center; color: var(--texte-doux); padding: 32px !important; }
-    .bas { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; text-align: center; margin-top: 18px; }
-    .bas span { color: var(--texte-doux); font-size: .88rem; max-width: 520px; }
-    .grand-btn { padding: 14px 28px; font-size: 1rem; }
     .nav-eleve { display: flex; align-items: center; gap: 10px; color: #b9c3d8; font-size: .9rem; }
     .nav-eleve .np-btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
     .nav-eleve .np-btn[disabled] { opacity: .35; }
