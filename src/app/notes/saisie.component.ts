@@ -144,6 +144,7 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
                 <p>{{ libelles[bulletin()] }} — {{ libellePeriode(bulletin(), periode()) }}{{ evaluation() === 'controle' ? ' · contrôle' : '' }}</p>
               </div>
               <div class="nav-eleve">
+                <a class="np-btn plein" target="_blank" rel="noopener" [href]="lienImpression(e.id!)" title="Imprimer le bulletin de {{ e.prenom }} {{ e.nom }}">🖨 Imprimer</a>
                 <button class="np-btn" (click)="ouvrirEleve(indexEleve() - 1)" [disabled]="indexEleve() === 0">‹ Précédent</button>
                 <span>{{ indexEleve() + 1 }} / {{ eleves().length }}</span>
                 <button class="np-btn" (click)="ouvrirEleve(indexEleve() + 1)" [disabled]="indexEleve() >= eleves().length - 1">Suivant ›</button>
@@ -269,6 +270,14 @@ export class SaisieComponent implements OnInit {
   vue = signal<'classe' | 'eleve'>('classe');
   indexEleve = signal(0);
   eleveCourant = computed(() => this.eleves()[this.indexEleve()] ?? null);
+
+  /** Page d'impression du bulletin d'un élève (même relevé papier que dans « Bulletins »). */
+  lienImpression(eleveId: number): string {
+    const base = document.querySelector('base')?.getAttribute('href') ?? '/';
+    const q = new URLSearchParams({ bulletin: this.bulletin(), eleve: String(eleveId) });
+    if (this.bulletin() === 'en') q.set('periode', String(Math.min(3, Math.max(1, this.periode()))));
+    return `${base}admin/impression/${this.id()}?${q}`;
+  }
 
   modele = computed(() => modelePour(this.classe() ?? { modele_fr: 'composition' }, this.bulletin()));
   matieres = computed(() => toutesMatieres(this.modele()));
