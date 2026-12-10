@@ -67,7 +67,7 @@ export const FR_CONTROLE: ModeleReleve = {
     { nom: 'Maths', matieres: [m('ma_ressources', 'Ressources'), m('ma_competence', 'Compétence')] },
     { nom: 'Découverte du monde', matieres: [m('dm_ressources', 'Ressources'), m('dm_competence', 'Compétence')] },
     { nom: 'Éducation au développement durable', matieres: [m('edd_ressources', 'Ressources'), m('edd_competence', 'Compétence')] },
-    { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques'), m('epsa_recitation', 'Récitation'), m('epsa_chant', 'Chant')] },
+    { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques'), m('epsa_recitation/Chant', 'Récitation/Chant')] },
   ],
 };
 
