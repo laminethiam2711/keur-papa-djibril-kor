@@ -50,9 +50,23 @@ export const FR_COMPOSITION: ModeleReleve = {
       m('edd_vivre_ensemble', 'Vivre ensemble'), m('edd_vdsm', 'VDSM'), m('edd_competence', 'Compétence'),
     ] },
     { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques')] },
-    
+    { nom: 'Éducation religieuse', matieres: [m('er_ressources', 'Ressources'), m('er_competence', 'Compétence')] },
+    { nom: 'Langue arabe', matieres: [m('la_ressources', 'Ressources'), m('la_competence', 'Compétence')] },
   ],
 };
+
+// ---------- Français CI / CP : matières du modèle 1 (Lecture, Écriture, Copie…) avec contrôle + composition ----------
+export const FR_CI_CP: ModeleReleve = {
+  ...FR_COMPOSITION,
+  evaluations: ['controle', 'composition'],
+  evaluationComptee: 'composition',
+};
+
+/** CI et CP utilisent toujours FR_CI_CP, quel que soit le modèle choisi dans les réglages de la classe. */
+export function estCiCp(niveau?: string): boolean {
+  const n = (niveau ?? '').toUpperCase().replace(/\s+/g, '');
+  return n === 'CI' || n === 'CP';
+}
 
 // ---------- Français, modèle 2 : contrôle + composition, Ressources / Compétence ----------
 export const FR_CONTROLE: ModeleReleve = {
@@ -67,7 +81,7 @@ export const FR_CONTROLE: ModeleReleve = {
     { nom: 'Maths', matieres: [m('ma_ressources', 'Ressources'), m('ma_competence', 'Compétence')] },
     { nom: 'Découverte du monde', matieres: [m('dm_ressources', 'Ressources'), m('dm_competence', 'Compétence')] },
     { nom: 'Éducation au développement durable', matieres: [m('edd_ressources', 'Ressources'), m('edd_competence', 'Compétence')] },
-    { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques'), m('epsa_recitation/Chant', 'Récitation/Chant')] },
+    { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques'), m('epsa_recitation', 'Récitation'), m('epsa_chant', 'Chant')] },
   ],
 };
 
@@ -86,8 +100,10 @@ export const ARABE: ModeleReleve = {
       m('ar_sira', 'Sîra (biographie du Prophète)', { nomAr: 'السيرة النبوية' }),
       m('ar_dictee', 'Dictée préparée', { nomAr: 'الاملاء المنقول' }),
       m('ar_lecture', 'Lecture', { nomAr: 'القراءة' }),
+      m('ar_vocalisation', 'Vocalisation', { nomAr: 'التشكيل' }),
       m('ar_ecriture', 'Écriture', { nomAr: 'الخط' }),
       m('ar_chant', 'Chant', { nomAr: 'الأناشيد' }),
+      m('ar_comprehension', 'Compréhension', { nomAr: 'الفهم' }),
       m('ar_texte', 'Vocabulaire', { nomAr: 'النص' }),
       m('ar_grammaire', 'Grammaire', { nomAr: 'النحو' }),
       m('ar_morphologie', 'Morphologie', { nomAr: 'الصرف' }),
@@ -125,12 +141,12 @@ export interface ClasseConfig {
  * Les notes déjà saisies pour une matière masquée restent en base mais ne comptent plus.
  */
 export const ARABE_MATIERES_MASQUEES: Record<string, string[]> = {
-  CI: ['ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira'],
-  CP: ['ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira'],
-  CE1: ['ar_ecriture', 'ar_texte'],
-  CE2: ['ar_ecriture', 'ar_texte'],
-  CM1: ['ar_ecriture', 'ar_texte'],
-  CM2: ['ar_ecriture', 'ar_texte'],
+  CI: ['ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
+  CP: ['ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
+  CE1: ['ar_ecriture', 'ar_texte', 'ar_vocalisation', 'ar_comprehension'],
+  CE2: ['ar_ecriture', 'ar_texte', 'ar_chant'],
+  CM1: ['ar_ecriture', 'ar_texte', 'ar_chant'],
+  CM2: ['ar_ecriture', 'ar_texte', 'ar_chant'],
 };
 
 const normaliserNiveau = (n?: string) => (n ?? '').toUpperCase().replace(/\s+/g, '');
@@ -149,6 +165,7 @@ function arabePourNiveau(niveau?: string): ModeleReleve {
 export function modelePour(classe: Pick<ClasseConfig, 'modele_fr'> & { niveau?: string }, bulletin: BulletinCode): ModeleReleve {
   if (bulletin === 'ar') return arabePourNiveau(classe.niveau);
   if (bulletin === 'en') return ANGLAIS;
+  if (estCiCp(classe.niveau)) return FR_CI_CP;
   return classe.modele_fr === 'controle' ? FR_CONTROLE : FR_COMPOSITION;
 }
 
