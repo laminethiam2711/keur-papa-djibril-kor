@@ -2,7 +2,7 @@ import { Component, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { ETABLISSEMENTS } from '../data/ecole';
-import { NIVEAUX } from './modeles';
+import { estCiCp, NIVEAUX } from './modeles';
 import { Classe, NotesService } from './notes.service';
 import { ExportService } from './export.service';
 
@@ -74,7 +74,7 @@ const VIDE = (): Classe => ({
             <p class="badges">
               <span class="pastille">{{ nbEleves()[c.id!] || 0 }} élèves</span>
               <span class="pastille gris">sur {{ c.bareme }}</span>
-              <span class="pastille gris">FR modèle {{ c.modele_fr === 'controle' ? 2 : 1 }}</span>
+              <span class="pastille gris">FR modèle {{ estCiCp(c.niveau) ? '1 + contrôle' : (c.modele_fr === 'controle' ? 2 : 1) }}</span>
               @if (c.avec_arabe) { <span class="pastille gris">Arabe</span> }
               @if (c.avec_anglais) { <span class="pastille gris">Anglais</span> }
             </p>
@@ -135,6 +135,7 @@ export class ClassesComponent implements OnInit {
     }
   }
   niveaux = NIVEAUX;
+  estCiCp = estCiCp;
   etablissements = ETABLISSEMENTS;
   classes = signal<Classe[]>([]);
   nbEleves = signal<Record<number, number>>({});
