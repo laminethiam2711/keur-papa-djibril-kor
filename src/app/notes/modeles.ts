@@ -44,14 +44,12 @@ export const FR_COMPOSITION: ModeleReleve = {
       m('ma_geometriques', 'Activités géométriques'), m('ma_problemes', 'Résolution de problèmes'), m('ma_competence', 'Compétence'),
     ] },
     { nom: 'Découverte du monde', matieres: [
-      m('dm_ist', 'IST'), m('dm_histoire', 'Histoire'), m('dm_geographie', 'Géographie'), m('dm_competence', 'Compétence'),
+      m('dm_ist', 'IST'), m('dm_histoire', 'Histoire'), m('dm_geographie', 'Géographie'),
     ] },
     { nom: 'EDD', matieres: [
-      m('edd_vivre_ensemble', 'Vivre ensemble'), m('edd_vdsm', 'VDSM'), m('edd_competence', 'Compétence'),
+      m('edd_vivre_ensemble', 'Vivre ensemble'), m('edd_vdsm', 'VDSM'),
     ] },
     { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques')] },
-    { nom: 'Éducation religieuse', matieres: [m('er_ressources', 'Ressources'), m('er_competence', 'Compétence')] },
-    { nom: 'Langue arabe', matieres: [m('la_ressources', 'Ressources'), m('la_competence', 'Compétence')] },
   ],
 };
 
