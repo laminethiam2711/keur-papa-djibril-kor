@@ -44,12 +44,14 @@ export const FR_COMPOSITION: ModeleReleve = {
       m('ma_geometriques', 'Activités géométriques'), m('ma_problemes', 'Résolution de problèmes'), m('ma_competence', 'Compétence'),
     ] },
     { nom: 'Découverte du monde', matieres: [
-      m('dm_ist', 'IST'), m('dm_histoire', 'Histoire'), m('dm_geographie', 'Géographie'),
+      m('dm_ist', 'IST'), m('dm_histoire', 'Histoire'), m('dm_geographie', 'Géographie'), m('dm_competence', 'Compétence'),
     ] },
     { nom: 'EDD', matieres: [
-      m('edd_vivre_ensemble', 'Vivre ensemble'), m('edd_vdsm', 'VDSM'),
+      m('edd_vivre_ensemble', 'Vivre ensemble'), m('edd_vdsm', 'VDSM'), m('edd_competence', 'Compétence'),
     ] },
     { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques')] },
+    { nom: 'Éducation religieuse', matieres: [m('er_ressources', 'Ressources'), m('er_competence', 'Compétence')] },
+    { nom: 'Langue arabe', matieres: [m('la_ressources', 'Ressources'), m('la_competence', 'Compétence')] },
   ],
 };
 
@@ -91,6 +93,7 @@ export const ARABE: ModeleReleve = {
   evaluationComptee: 'composition',
   domaines: [
     { nom: 'المواد', matieres: [
+      m('ar_education_religieuse', 'Éducation religieuse', { nomAr: 'التربية الدينية' }),
       m('ar_coran', 'Coran', { nomAr: 'القرآن' }),
       m('ar_hadith', 'Hadith', { nomAr: 'الحديث' }),
       m('ar_tawhid', 'Tawhid', { nomAr: 'التوحيد' }),
@@ -139,12 +142,12 @@ export interface ClasseConfig {
  * Les notes déjà saisies pour une matière masquée restent en base mais ne comptent plus.
  */
 export const ARABE_MATIERES_MASQUEES: Record<string, string[]> = {
-  CI: ['ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
-  CP: ['ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
-  CE1: ['ar_ecriture', 'ar_texte', 'ar_vocalisation', 'ar_comprehension'],
-  CE2: ['ar_ecriture', 'ar_texte', 'ar_chant'],
-  CM1: ['ar_ecriture', 'ar_texte', 'ar_chant'],
-  CM2: ['ar_ecriture', 'ar_texte', 'ar_chant'],
+  CI: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
+  CP: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
+  CE1: ['ar_vocalisation', 'ar_comprehension'],
+  CE2: ['ar_chant'],
+  CM1: ['ar_chant'],
+  CM2: ['ar_chant'],
 };
 
 const normaliserNiveau = (n?: string) => (n ?? '').toUpperCase().replace(/\s+/g, '');
