@@ -44,12 +44,14 @@ export const FR_COMPOSITION: ModeleReleve = {
       m('ma_geometriques', 'Activités géométriques'), m('ma_problemes', 'Résolution de problèmes'), m('ma_competence', 'Compétence'),
     ] },
     { nom: 'Découverte du monde', matieres: [
-      m('dm_ist', 'IST'), m('dm_histoire', 'Histoire'), m('dm_geographie', 'Géographie'), m('dm_competence', 'Compétence'), 
+      m('dm_ist', 'IST'), m('dm_histoire', 'Histoire'), m('dm_geographie', 'Géographie'), m('dm_competence', 'Compétence'),
     ] },
     { nom: 'EDD', matieres: [
       m('edd_vivre_ensemble', 'Vivre ensemble'), m('edd_vdsm', 'VDSM'), m('edd_competence', 'Compétence'),
     ] },
     { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques')] },
+    { nom: 'Éducation religieuse', matieres: [m('er_ressources', 'Ressources'), m('er_competence', 'Compétence')] },
+    { nom: 'Langue arabe', matieres: [m('la_ressources', 'Ressources'), m('la_competence', 'Compétence')] },
   ],
 };
 
@@ -79,7 +81,7 @@ export const FR_CONTROLE: ModeleReleve = {
     { nom: 'Maths', matieres: [m('ma_ressources', 'Ressources'), m('ma_competence', 'Compétence')] },
     { nom: 'Découverte du monde', matieres: [m('dm_ressources', 'Ressources'), m('dm_competence', 'Compétence')] },
     { nom: 'Éducation au développement durable', matieres: [m('edd_ressources', 'Ressources'), m('edd_competence', 'Compétence')] },
-    { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques'), m('epsa_recitation/Chant', 'Récitation/Chant')] },
+    { nom: 'EPSA', matieres: [m('epsa_arts', 'Arts plastiques'), m('epsa_recitation', 'Récitation'), m('epsa_chant', 'Chant')] },
   ],
 };
 
@@ -87,7 +89,7 @@ export const FR_CONTROLE: ModeleReleve = {
 export const ARABE: ModeleReleve = {
   code: 'ar',
   titre: 'كشف الدرجات الإختبارات',
-  evaluations: ['composition'],
+  evaluations: ['controle', 'composition'],
   evaluationComptee: 'composition',
   domaines: [
     { nom: 'المواد', matieres: [
