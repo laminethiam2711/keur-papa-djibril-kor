@@ -77,14 +77,14 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
               </div>
             </div>
             <div class="defile">
-              <table class="tableau-notes">
+              <table class="tableau-notes" [class.sans-rang]="!afficherRang()">
                 <thead>
                   <tr class="domaines">
                     <th class="fixe"></th>
                     @for (d of modele().domaines; track d.nom) {
                       <th [attr.colspan]="d.matieres.length">{{ d.nom }}</th>
                     }
-                    <th></th><th class="calc c-total"></th><th class="calc c-moy"></th><th class="calc c-rang"></th>
+                    <th></th><th class="calc c-total"></th><th class="calc c-moy"></th>@if (afficherRang()) { <th class="calc c-rang"></th> }
                   </tr>
                   <tr>
                     <th class="fixe g">Élève</th>
@@ -95,7 +95,7 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
                       </th>
                     }
                     <th class="g">Observation</th>
-                    <th class="calc c-total">Total</th><th class="calc c-moy">Moyenne</th><th class="calc c-rang">Rang</th>
+                    <th class="calc c-total">Total</th><th class="calc c-moy">Moyenne</th>@if (afficherRang()) { <th class="calc c-rang">Rang</th> }
                   </tr>
                 </thead>
                 <tbody>
@@ -121,7 +121,7 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
                           <span class="np-pill" [class]="'np-pill np-' + appr(r!.moyenne)?.niveau">{{ nombre(r!.moyenne) }}</span>
                         }
                       </td>
-                      <td class="calc c-rang"><b>{{ formatRang(r?.rang ?? null, r?.exAequo) }}</b></td>
+                      @if (afficherRang()) { <td class="calc c-rang"><b>{{ formatRang(r?.rang ?? null, r?.exAequo) }}</b></td> }
                     </tr>
                   } @empty {
                     <tr><td [attr.colspan]="matieres().length + 5" class="vide">
@@ -179,7 +179,7 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
               <div class="principal"><span class="np-libelle">Moyenne</span>
                 <div class="np-grand">{{ nombre(r?.moyenne) || '—' }} <small>/ {{ baremeMoy() }}</small></div></div>
               <div><span class="np-libelle">Total</span><div class="np-valeur gros">{{ nombre(r?.total) || '—' }} <small>/ {{ r?.totalMax || totalMax() }}</small></div></div>
-              <div><span class="np-libelle">Rang</span><div class="np-valeur gros">{{ formatRang(r?.rang ?? null, r?.exAequo) || '—' }} <small>/ {{ eleves().length }}</small></div></div>
+              @if (afficherRang()) { <div><span class="np-libelle">Rang</span><div class="np-valeur gros">{{ formatRang(r?.rang ?? null, r?.exAequo) || '—' }} <small>/ {{ eleves().length }}</small></div></div> }
               <div><span class="np-libelle">Mention</span>
                 <div>@if (appr(r?.moyenne)?.texte; as t) { <span [class]="'np-pill np-' + appr(r?.moyenne)!.niveau">{{ t }}</span> } @else { — }</div></div>
               <div><span class="np-libelle">Notes saisies</span><div class="np-valeur gros">{{ r?.nbNotes ?? 0 }} <small>/ {{ matieres().length }}</small></div></div>
@@ -236,6 +236,8 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
     th.calc { color: var(--bleu-nuit) !important; }
     .c-rang { right: 0; }
     .c-moy { right: 76px; }
+    .sans-rang .c-moy { right: 0; }
+    .sans-rang .c-total { right: 76px; }
     .c-total { right: 152px; border-left: 1px solid #e3e6ec; box-shadow: -6px 0 8px -6px rgba(19,37,74,.18); }
     .vide { text-align: center; color: var(--texte-doux); padding: 32px !important; }
     .bas { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; text-align: center; margin-top: 18px; }
@@ -285,6 +287,8 @@ export class SaisieComponent implements OnInit {
     document.title = ancien;
   }
 
+  /** Le rang n'existe que pour l'évaluation qui compte (la composition) : jamais pour les contrôles. */
+  afficherRang = computed(() => this.evaluation() === this.modele().evaluationComptee);
   modele = computed(() => modelePour(this.classe() ?? { modele_fr: 'composition' }, this.bulletin()));
   matieres = computed(() => toutesMatieres(this.modele()));
   baremeMoy = computed(() => baremeMoyenne(this.classe()!, this.bulletin()));
