@@ -160,7 +160,7 @@ const TERMS_EN = ['FIRST TERM EXAMINATION', 'SECOND TERM EXAMINATION', 'THIRD TE
                   }</tr>
                 <tr><th></th><td class="g">Rang</td><td>{{ d.nbEleves }}</td>
                   @for (p of periodes; track p; let pi = $index) {
-                    <td class="ctrl">{{ rang(l.periodesControle[pi]?.rang, l.periodesControle[pi]?.exAequo, d) }}</td>
+                    <td class="ctrl"></td>
                     <td><b>{{ rang(l.periodes[pi]?.rang, l.periodes[pi]?.exAequo, d) }}</b></td>
                   }</tr>
                 <tr class="sign"><td class="g" colspan="3">Le(a) Maître(sse)</td>@for (p of periodes; track p) { <td colspan="2"></td> }<td></td><td></td></tr>
@@ -226,11 +226,11 @@ const TERMS_EN = ['FIRST TERM EXAMINATION', 'SECOND TERM EXAMINATION', 'THIRD TE
                 <tr>
                   <td class="g nom-ar">{{ mat.nomAr }}</td><td class="fr" dir="ltr">{{ mat.nom }}</td>
                   @for (p of periodes; track p) { <td>{{ note(d, l, p, 'composition', mat) }}</td><td class="sur">{{ max(mat, d) }}</td> }
-                  @if (mi % 4 === 0 && mi / 4 < 3) {
-                    <td class="obs-cell" [attr.rowspan]="mi / 4 === 2 ? matieres(d).length - 8 + 3 : 4">
-                      <b>{{ examens[mi / 4] }}</b><br>{{ l.observations[mi / 4] }}@if (l.assiduite) { <span class="assid">{{ assidAr(l.assiduite[mi / 4]) }}</span> }
+                  @if (mi % bloc(d) === 0 && mi / bloc(d) < 3) {
+                    <td class="obs-cell" [attr.rowspan]="mi / bloc(d) === 2 ? matieres(d).length - 2 * bloc(d) + 3 : bloc(d)">
+                      <b>{{ examens[mi / bloc(d)] }}</b><br>{{ l.observations[mi / bloc(d)] }}@if (l.assiduite) { <span class="assid">{{ assidAr(l.assiduite[mi / bloc(d)]) }}</span> }
                     </td>
-                    <td [attr.rowspan]="mi / 4 === 2 ? matieres(d).length - 8 + 3 : 4"></td>
+                    <td [attr.rowspan]="mi / bloc(d) === 2 ? matieres(d).length - 2 * bloc(d) + 3 : bloc(d)"></td>
                   }
                 </tr>
               }
@@ -343,6 +343,8 @@ export class ImpressionComponent implements OnInit {
 
   matieres(d: DonneesBulletin): Matiere[] { return toutesMatieres(d.modele); }
   nbMatieres(d: DonneesBulletin) { return this.matieres(d).length; }
+  /** Relevé arabe : nombre de lignes par bloc d'observations (3 blocs, le dernier englobe Total/Moyenne/Rang). */
+  bloc(d: DonneesBulletin) { return Math.max(1, Math.floor((this.nbMatieres(d) + 3) / 3)); }
   max(mat: Matiere, d: DonneesBulletin) { return maxMatiere(d.classe, d.bulletin, mat); }
   totalMax(d: DonneesBulletin) { return this.matieres(d).reduce((s, m) => s + this.max(m, d), 0); }
   baremeMoy(d: DonneesBulletin) { return baremeMoyenne(d.classe, d.bulletin); }
