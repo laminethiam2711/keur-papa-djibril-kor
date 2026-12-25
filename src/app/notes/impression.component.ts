@@ -218,30 +218,33 @@ const TERMS_EN = ['FIRST TERM EXAMINATION', 'SECOND TERM EXAMINATION', 'THIRD TE
             <table class="t notes ar">
               <tr>
                 <th colspan="2" rowspan="2" class="mat-titre">المواد</th>
+                <th rowspan="2">من</th>
                 @for (x of examens; track x) { <th colspan="2">{{ x }}</th> }
                 <th rowspan="2" class="obs">الملاحظات</th><th rowspan="2" class="obs">توقيع الولي</th>
               </tr>
-              <tr>@for (x of examens; track x) { <th class="sous">الدرجة</th><th class="sous">من</th> }</tr>
+              <tr>@for (x of examens; track x) { <th class="sous">الفرض</th><th class="sous">الاختبار</th> }</tr>
               @for (mat of matieres(d); track mat.code; let mi = $index) {
                 <tr>
-                  <td class="g nom-ar">{{ mat.nomAr }}</td><td class="fr" dir="ltr">{{ mat.nom }}</td>
-                  @for (p of periodes; track p) { <td>{{ note(d, l, p, 'composition', mat) }}</td><td class="sur">{{ max(mat, d) }}</td> }
-                  @if (mi % bloc(d) === 0 && mi / bloc(d) < 3) {
-                    <td class="obs-cell" [attr.rowspan]="mi / bloc(d) === 2 ? matieres(d).length - 2 * bloc(d) + 3 : bloc(d)">
-                      <b>{{ examens[mi / bloc(d)] }}</b><br>{{ l.observations[mi / bloc(d)] }}@if (l.assiduite) { <span class="assid">{{ assidAr(l.assiduite[mi / bloc(d)]) }}</span> }
+                  <td class="g nom-ar">{{ mat.nomAr }}</td><td class="fr" dir="ltr">{{ mat.nom }}</td><td class="sur">{{ max(mat, d) }}</td>
+                  @for (p of periodes; track p) { <td class="ctrl">{{ note(d, l, p, 'controle', mat) }}</td><td>{{ note(d, l, p, 'composition', mat) }}</td> }
+                  @if (mi === 0) {
+                    <td class="obs-cell" [attr.rowspan]="nbMatieres(d) + 3">
+                      @for (o of l.observations; track $index) {
+                        @if (o || l.assiduite) { <p class="obs-trim"><b>{{ examens[$index] }} :</b> {{ o }}@if (l.assiduite) { <span class="assid">{{ assidAr(l.assiduite[$index]) }}</span> }</p> }
+                      }
                     </td>
-                    <td [attr.rowspan]="mi / bloc(d) === 2 ? matieres(d).length - 2 * bloc(d) + 3 : bloc(d)"></td>
+                    <td [attr.rowspan]="nbMatieres(d) + 3"></td>
                   }
                 </tr>
               }
-              <tr><td class="g nom-ar">المجموع</td><td class="fr" dir="ltr">Total</td>
-                @for (r of l.periodes; track $index) { <td><b>{{ nombre(r?.total) }}</b></td><td class="sur">{{ totalMax(d) }}</td> }</tr>
-              <tr><td class="g nom-ar">المعدل</td><td class="fr" dir="ltr">Moyenne</td>
-                @for (r of l.periodes; track $index) { <td><b>{{ nombre(r?.moyenne) }}</b></td><td class="sur">{{ baremeMoy(d) }}</td> }</tr>
-              <tr><td class="g nom-ar">الترتيب</td><td class="fr" dir="ltr">Rang</td>
-                @for (r of l.periodes; track $index) { <td><b>{{ r?.rang ?? '' }}</b></td><td class="sur">{{ d.nbEleves }}</td> }</tr>
-              <tr class="sign"><td colspan="2" class="g nom-ar">توقيع المعلم(ة)</td>@for (x of examens; track x) { <td colspan="2"></td> }<td colspan="2"></td></tr>
-              <tr class="sign"><td colspan="2" class="g nom-ar">توقيع المدير(ة)</td>@for (x of examens; track x) { <td colspan="2"></td> }<td colspan="2"></td></tr>
+              <tr><td class="g nom-ar">المجموع</td><td class="fr" dir="ltr">Total</td><td class="sur">{{ totalMax(d) }}</td>
+                @for (p of periodes; track p; let pi = $index) { <td class="ctrl">{{ nombre(l.periodesControle[pi]?.total) }}</td><td><b>{{ nombre(l.periodes[pi]?.total) }}</b></td> }</tr>
+              <tr><td class="g nom-ar">المعدل</td><td class="fr" dir="ltr">Moyenne</td><td class="sur">{{ baremeMoy(d) }}</td>
+                @for (p of periodes; track p; let pi = $index) { <td class="ctrl">{{ nombre(l.periodesControle[pi]?.moyenne) }}</td><td><b>{{ nombre(l.periodes[pi]?.moyenne) }}</b></td> }</tr>
+              <tr><td class="g nom-ar">الترتيب</td><td class="fr" dir="ltr">Rang</td><td class="sur">{{ d.nbEleves }}</td>
+                @for (p of periodes; track p; let pi = $index) { <td class="ctrl"></td><td><b>{{ rang(l.periodes[pi]?.rang, l.periodes[pi]?.exAequo, d) }}</b></td> }</tr>
+              <tr class="sign"><td colspan="3" class="g nom-ar">توقيع المعلم(ة)</td>@for (x of examens; track x) { <td colspan="2"></td> }<td></td><td></td></tr>
+              <tr class="sign"><td colspan="3" class="g nom-ar">توقيع المدير(ة)</td>@for (x of examens; track x) { <td colspan="2"></td> }<td></td><td></td></tr>
             </table>
           </section>
         }
