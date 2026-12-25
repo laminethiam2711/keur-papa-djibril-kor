@@ -145,8 +145,8 @@ export const ARABE_MATIERES_MASQUEES: Record<string, string[]> = {
   CI: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
   CP: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
   CE1: ['ar_vocalisation', 'ar_comprehension'],
-  CE2: ['ar_chant'],
-  CM1: ['ar_chant'],
+  CE2: ['ar_lecture', 'ar_ecriture', 'ar_chant'],
+  CM1: ['ar_chant', 'ar_education_religieuse', 'ar_dictee', 'ar_ecriture', 'ar_texte'],
   CM2: ['ar_chant'],
 };
 
