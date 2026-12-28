@@ -14,7 +14,7 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
   selector: 'app-saisie',
   imports: [FormsModule, RouterLink],
   template: `
-    <div class="np-page">
+    <div class="np-page" [class.mode-tous]="imprimerTous()">
       <a routerLink="/admin/classes" class="np-fil no-print">‹ Classes</a>
       @if (classe(); as c) {
         <div class="np-titre no-print">
@@ -62,6 +62,12 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
           <p class="info no-print">Les notes de contrôle s'affichent sur le bulletin mais ne comptent pas dans la moyenne : seule la composition compte.</p>
         }
         @if (erreur()) { <p class="np-erreur no-print">{{ erreur() }}</p> }
+        @if (eleves().length) {
+          <div class="imprimer-tous no-print">
+            <button type="button" class="np-btn plein" (click)="imprimerToutes()">🖨 Imprimer tous les bulletins</button>
+            <span>Imprime d'un seul coup les {{ eleves().length }} bulletins de la classe ({{ libelles[bulletin()] }}, {{ libellePeriode(bulletin(), periode()) }}{{ evaluation() === 'controle' ? ', contrôle' : ', composition' }}), un par page.</span>
+          </div>
+        }
 
         <!-- ================= Vue : toute la classe ================= -->
         @if (vue() === 'classe') {
@@ -190,6 +196,49 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
             <span>Imprime uniquement le bulletin de {{ e.prenom }} {{ e.nom }}, tel qu'affiché. Choisissez « Enregistrer en PDF » pour obtenir un fichier.</span>
           </div>
         }
+        @if (imprimerTous()) {
+          <div class="tous-bulletins">
+            @for (e of eleves(); track e.id) {
+              @let r = resultats().get(e.id!);
+              <div class="np-carte bulletin-imprimable carte-tous">
+                <div class="np-bandeau">
+                  <div>
+                    <h2>{{ e.prenom }} {{ e.nom }}</h2>
+                    <p>{{ c.nom }} · {{ libelles[bulletin()] }} — {{ libellePeriode(bulletin(), periode()) }}{{ evaluation() === 'controle' ? ' · contrôle' : '' }}</p>
+                  </div>
+                </div>
+                <table class="np-table">
+                  <thead><tr><th>Domaine</th><th>Matière</th><th class="np-num">Max</th><th class="np-num">Note</th><th>Appréciation</th></tr></thead>
+                  <tbody>
+                    @for (d of modele().domaines; track d.nom) {
+                      @for (mat of d.matieres; track mat.code; let mi = $index) {
+                        @let v = note(e.id!, mat.code);
+                        <tr>
+                          <td class="dom">{{ mi === 0 ? d.nom : '' }}</td>
+                          <td>{{ mat.nom }}@if (mat.nomAr) { <span class="np-sous ar">{{ mat.nomAr }}</span> }</td>
+                          <td class="np-num">{{ max(mat) }}</td>
+                          <td class="np-num"><b>{{ valeur(e.id!, mat.code) }}</b></td>
+                          <td>@if (appr(v, max(mat)); as a) { <span [class]="'np-pill np-' + a.niveau">{{ a.texte }}</span> }</td>
+                        </tr>
+                      }
+                    }
+                  </tbody>
+                </table>
+                @if (observation(e.id!)) {
+                  <div class="obs-fiche"><span class="np-libelle">Observation du maître</span><p>{{ observation(e.id!) }}</p></div>
+                }
+                <div class="np-resume">
+                  <div class="principal"><span class="np-libelle">Moyenne</span>
+                    <div class="np-grand">{{ nombre(r?.moyenne) || '—' }} <small>/ {{ baremeMoy() }}</small></div></div>
+                  <div><span class="np-libelle">Total</span><div class="np-valeur gros">{{ nombre(r?.total) || '—' }} <small>/ {{ r?.totalMax || totalMax() }}</small></div></div>
+                  @if (afficherRang()) { <div><span class="np-libelle">Rang</span><div class="np-valeur gros">{{ formatRang(r?.rang ?? null, r?.exAequo) || '—' }} <small>/ {{ eleves().length }}</small></div></div> }
+                  <div><span class="np-libelle">Mention</span>
+                    <div>@if (appr(r?.moyenne)?.texte; as t) { <span [class]="'np-pill np-' + appr(r?.moyenne)!.niveau">{{ t }}</span> } @else { — }</div></div>
+                </div>
+              </div>
+            }
+          </div>
+        }
         @if (vue() === 'eleve' && !eleves().length) {
           <p class="vide">Aucun élève. <a [routerLink]="['/admin/classes', c.id]">Inscrivez des élèves dans la classe</a>.</p>
         }
@@ -243,6 +292,15 @@ type Etat = 'enregistrement' | 'ok' | 'erreur';
     .bas { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; justify-content: center; text-align: center; margin-top: 18px; }
     .bas span { color: var(--texte-doux); font-size: .88rem; max-width: 520px; }
     .grand-btn { padding: 14px 28px; font-size: 1rem; }
+    .imprimer-tous { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; margin: 4px 0 14px; }
+    .imprimer-tous span { color: var(--texte-doux); font-size: .88rem; }
+    .tous-bulletins { display: none; }
+    @media print {
+      .mode-tous > *:not(.tous-bulletins) { display: none !important; }
+      .mode-tous .tous-bulletins { display: block; }
+      .carte-tous { break-after: page; page-break-after: always; box-shadow: none; }
+      .carte-tous:last-child { break-after: auto; page-break-after: auto; }
+    }
     .nav-eleve { display: flex; align-items: center; gap: 10px; color: #b9c3d8; font-size: .9rem; }
     .nav-eleve .np-btn { background: transparent; color: #fff; border-color: rgba(255,255,255,.35); }
     .nav-eleve .np-btn[disabled] { opacity: .35; }
@@ -278,6 +336,22 @@ export class SaisieComponent implements OnInit {
   vue = signal<'classe' | 'eleve'>('classe');
   indexEleve = signal(0);
   eleveCourant = computed(() => this.eleves()[this.indexEleve()] ?? null);
+
+  /** Vrai le temps d'imprimer : toute la classe est alors affichée, un bulletin par page. */
+  imprimerTous = signal(false);
+  imprimerToutes() {
+    if (!this.eleves().length) return;
+    const ancien = document.title;
+    document.title = `Bulletins ${this.classe()?.nom ?? ''}`.trim();
+    this.imprimerTous.set(true);
+    const fin = () => {
+      this.imprimerTous.set(false);
+      document.title = ancien;
+      window.removeEventListener('afterprint', fin);
+    };
+    window.addEventListener('afterprint', fin);
+    setTimeout(() => window.print(), 150);
+  }
 
   /** Imprime seulement la fiche de l'élève affichée (menu et boutons masqués à l'impression). */
   imprimer(e: { prenom: string; nom: string }) {
