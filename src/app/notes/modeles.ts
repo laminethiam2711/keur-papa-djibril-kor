@@ -102,6 +102,7 @@ export const ARABE: ModeleReleve = {
       m('ar_vocalisation', 'Vocalisation', { nomAr: 'التشكيل' }),
       m('ar_ecriture', 'Écriture', { nomAr: 'الخط' }),
       m('ar_chant', 'Chant', { nomAr: 'الأناشيد' }),
+      m('ar_dialogue', 'Dialogue', { nomAr: 'الحوار' }),
       m('ar_comprehension', 'Compréhension', { nomAr: 'الفهم' }),
       m('ar_texte', 'Vocabulaire', { nomAr: 'النص' }),
       m('ar_grammaire', 'Grammaire', { nomAr: 'النحو' }),
@@ -140,12 +141,12 @@ export interface ClasseConfig {
  * Les notes déjà saisies pour une matière masquée restent en base mais ne comptent plus.
  */
 export const ARABE_MATIERES_MASQUEES: Record<string, string[]> = {
-  CI: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
-  CP: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension'],
-  CE1: ['ar_education_religieuse', 'ar_vocalisation', 'ar_comprehension'],
-  CE2: ['ar_lecture', 'ar_ecriture', 'ar_chant'],
-  CM1: ['ar_chant', 'ar_education_religieuse', 'ar_dictee', 'ar_ecriture', 'ar_texte'],
-  CM2: ['ar_chant'],
+  CI: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension', 'ar_dialogue'],
+  CP: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension', 'ar_texte', 'ar_chant'],
+  CE1: ['ar_education_religieuse', 'ar_vocalisation', 'ar_comprehension', 'ar_dialogue'],
+  CE2: ['ar_lecture', 'ar_ecriture', 'ar_chant', 'ar_dialogue'],
+  CM1: ['ar_chant', 'ar_education_religieuse', 'ar_dictee', 'ar_ecriture', 'ar_texte', 'ar_dialogue'],
+  CM2: ['ar_chant', 'ar_dialogue'],
 };
 
 const normaliserNiveau = (n?: string) => (n ?? '').toUpperCase().replace(/\s+/g, '');
