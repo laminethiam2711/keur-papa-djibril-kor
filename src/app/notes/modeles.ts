@@ -142,7 +142,7 @@ export interface ClasseConfig {
  */
 export const ARABE_MATIERES_MASQUEES: Record<string, string[]> = {
   CI: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension', 'ar_dialogue'],
-  CP: ['ar_education_religieuse', 'ar_dictee', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension', 'ar_texte', 'ar_chant'],
+  CP: ['ar_education_religieuse', 'ar_grammaire', 'ar_morphologie', 'ar_sira', 'ar_vocalisation', 'ar_comprehension', 'ar_texte'],
   CE1: ['ar_education_religieuse', 'ar_vocalisation', 'ar_comprehension', 'ar_dialogue'],
   CE2: ['ar_lecture', 'ar_ecriture', 'ar_chant', 'ar_dialogue'],
   CM1: ['ar_chant', 'ar_education_religieuse', 'ar_dictee', 'ar_ecriture', 'ar_texte', 'ar_dialogue'],
